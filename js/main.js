@@ -48,17 +48,37 @@
     $$('.reveal').forEach(function (el) { el.classList.add('is-visible'); });
   }
 
-  /* ---- Video de fondo: siempre en bucle y reproduciéndose ---- */
+  /* ---- Video de fondo: autoplay inmediato en móvil y bucle continuo ---- */
   var video = $('.hero__video');
   if (video) {
-    video.muted = true; video.loop = true; video.playsInline = true;
-    var tryPlay = function () { var p = video.play(); if (p && p.catch) p.catch(function () {}); };
+    video.defaultMuted = true;
+    video.muted = true;
+    video.loop = true;
+    video.playsInline = true;
+    video.setAttribute('muted', '');
+    video.setAttribute('playsinline', '');
+    video.setAttribute('webkit-playsinline', '');
+
+    var tryPlay = function () {
+      video.muted = true;
+      var p = video.play();
+      if (p && p.catch) p.catch(function () {});
+    };
+
     tryPlay();
+    video.addEventListener('loadedmetadata', tryPlay);
     video.addEventListener('canplay', tryPlay);
     video.addEventListener('pause', function () { if (!document.hidden) tryPlay(); });
     video.addEventListener('ended', function () { video.currentTime = 0; tryPlay(); });
     document.addEventListener('visibilitychange', function () { if (!document.hidden) tryPlay(); });
-    ['click', 'touchstart', 'scroll'].forEach(function (ev) { window.addEventListener(ev, tryPlay, { once: true, passive: true }); });
+
+    // Respaldo para iOS en Modo de bajo consumo: arranca al primer toque real
+    var gestureEvents = ['touchstart', 'pointerdown', 'click'];
+    var onGesture = function () { tryPlay(); };
+    gestureEvents.forEach(function (ev) { window.addEventListener(ev, onGesture, { passive: true }); });
+    video.addEventListener('playing', function () {
+      gestureEvents.forEach(function (ev) { window.removeEventListener(ev, onGesture); });
+    }, { once: true });
   }
 
   /* ---- Contadores animados (0 -> valor) ---- */

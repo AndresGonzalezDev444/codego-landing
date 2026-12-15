@@ -5,7 +5,7 @@
    ============================================ */
 window.CODEGO_CONFIG = {
   // URL pública de la plataforma (donde corre la app React + Supabase)
-  PLATFORM_URL: 'http://localhost:5174',
+  PLATFORM_URL: 'https://codego-app.netlify.app',
   // Repositorio de GitHub (owner/repo)
   GITHUB_REPO: 'AndresGonzalezDev444/codego',
 };
